@@ -583,47 +583,41 @@ export default function ScrollExperience() {
         const media = gsap.matchMedia();
 
         media.add("(min-width: 1024px)", () => {
-          if (
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ) {
-            return;
-          }
+          gsap
+            .timeline({
+              scrollTrigger: {
+                trigger: ".hero-scene",
+                start: "top top",
+                end: "bottom top",
+                scrub: 0.8,
+              },
+            })
+            .to(
+              ".hero-copy",
+              { yPercent: -16, autoAlpha: 0.62, ease: "none" },
+              0
+            )
+            .to(
+              ".hero-image-card",
+              { yPercent: -8, scale: 0.92, autoAlpha: 0.7, ease: "none" },
+              0
+            )
+            .to(
+              ".hero-outline-word",
+              { xPercent: -10, autoAlpha: 0.45, ease: "none" },
+              0
+            );
 
-            gsap
-              .timeline({
-                scrollTrigger: {
-                  trigger: ".hero-scene",
-                  start: "top top",
-                  end: "bottom top",
-                  scrub: 0.8,
-                },
-              })
-              .to(
-                ".hero-copy",
-                { yPercent: -16, autoAlpha: 0.62, ease: "none" },
-                0
-              )
-              .to(
-                ".hero-image-card",
-                { yPercent: -8, scale: 0.92, autoAlpha: 0.7, ease: "none" },
-                0
-              )
-              .to(
-                ".hero-outline-word",
-                { xPercent: -10, autoAlpha: 0.45, ease: "none" },
-                0
-              );
-
-            const selectedCards =
-              gsap.utils.toArray<HTMLElement>(".selected-card");
-            gsap.set(selectedCards, {
-              xPercent: (index) => [-8, 20, 48][index] ?? 20,
-              yPercent: (index) => [54, 112, 168][index] ?? 112,
-              rotate: (index) => [-5, 2, 6][index] ?? 0,
-              scale: 0.86,
-              autoAlpha: 0.96,
-              zIndex: (index) => [3, 2, 1][index] ?? 1,
-            });
+          const selectedCards =
+            gsap.utils.toArray<HTMLElement>(".selected-card");
+          gsap.set(selectedCards, {
+            xPercent: (index) => [-8, 20, 48][index] ?? 20,
+            yPercent: (index) => [54, 112, 168][index] ?? 112,
+            rotate: (index) => [-5, 2, 6][index] ?? 0,
+            scale: 0.86,
+            autoAlpha: 0.96,
+            zIndex: (index) => [3, 2, 1][index] ?? 1,
+          });
 
             const selectedTimeline = gsap.timeline({
               scrollTrigger: {
@@ -1025,7 +1019,7 @@ export default function ScrollExperience() {
         });
 
         media.add(
-          "(max-width: 1023px), (prefers-reduced-motion: reduce)",
+          "(max-width: 1023px)",
           () => {
             gsap.set(".dark-archive, .about-reveal", { clipPath: "none" });
 

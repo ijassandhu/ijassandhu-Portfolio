@@ -14,14 +14,14 @@ export default function PointerGlow() {
   const halo = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-    const supportsMouseLikePointer =
-      window.matchMedia("(any-pointer: fine)").matches ||
-      window.matchMedia("(hover: hover)").matches;
-    const allowsMotion = !window.matchMedia(
+    const touchOnly = window.matchMedia(
+      "(hover: none) and (pointer: coarse)"
+    ).matches;
+    const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (!supportsMouseLikePointer || !allowsMotion) return;
+    if (touchOnly) return;
 
     let frame = 0;
     let visible = false;
@@ -66,10 +66,13 @@ export default function PointerGlow() {
     };
 
     const animate = () => {
-      ring.current.x += (pointer.current.x - ring.current.x) * 0.155;
-      ring.current.y += (pointer.current.y - ring.current.y) * 0.155;
-      halo.current.x += (pointer.current.x - halo.current.x) * 0.085;
-      halo.current.y += (pointer.current.y - halo.current.y) * 0.085;
+      const ringEase = prefersReducedMotion ? 1 : 0.155;
+      const haloEase = prefersReducedMotion ? 1 : 0.085;
+
+      ring.current.x += (pointer.current.x - ring.current.x) * ringEase;
+      ring.current.y += (pointer.current.y - ring.current.y) * ringEase;
+      halo.current.x += (pointer.current.x - halo.current.x) * haloEase;
+      halo.current.y += (pointer.current.y - halo.current.y) * haloEase;
 
       const ringScale = pressed ? 0.86 : hoveringInteractive ? 1.04 : 1;
 
@@ -84,29 +87,42 @@ export default function PointerGlow() {
       frame = window.requestAnimationFrame(animate);
     };
 
-    const handlePointerMove = (event: PointerEvent) => {
-      if (event.pointerType && event.pointerType !== "mouse") return;
-
-      pointer.current.x = event.clientX;
-      pointer.current.y = event.clientY;
+    const updatePointer = (clientX: number, clientY: number, target: EventTarget | null) => {
+      pointer.current.x = clientX;
+      pointer.current.y = clientY;
 
       if (!visible) {
-        ring.current.x = event.clientX;
-        ring.current.y = event.clientY;
-        halo.current.x = event.clientX;
-        halo.current.y = event.clientY;
+        ring.current.x = clientX;
+        ring.current.y = clientY;
+        halo.current.x = clientX;
+        halo.current.y = clientY;
         setVisible(true);
       }
 
-      const target = event.target;
       setHover(target instanceof Element && Boolean(target.closest(interactiveSelector)));
 
       if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0) translate(-50%, -50%)`;
+        dotRef.current.style.transform = `translate3d(${clientX}px, ${clientY}px, 0) translate(-50%, -50%)`;
       }
     };
 
-    const handlePointerDown = () => {
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType && event.pointerType !== "mouse") return;
+
+      updatePointer(event.clientX, event.clientY, event.target);
+    };
+
+    const handleMouseMove = (event: MouseEvent) => {
+      updatePointer(event.clientX, event.clientY, event.target);
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.pointerType && event.pointerType !== "mouse") return;
+
+      pressed = true;
+    };
+
+    const handleMouseDown = () => {
       pressed = true;
     };
 
@@ -121,15 +137,21 @@ export default function PointerGlow() {
 
     frame = window.requestAnimationFrame(animate);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    window.addEventListener("mousedown", handleMouseDown, { passive: true });
     window.addEventListener("pointerup", handlePointerUp, { passive: true });
+    window.addEventListener("mouseup", handlePointerUp, { passive: true });
     document.documentElement.addEventListener("mouseleave", handleMouseLeave);
 
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("mouseup", handlePointerUp);
       document.documentElement.removeEventListener("mouseleave", handleMouseLeave);
     };
   }, []);
