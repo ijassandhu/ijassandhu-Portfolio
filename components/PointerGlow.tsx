@@ -14,10 +14,14 @@ export default function PointerGlow() {
   const halo = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-    const supportsFinePointer = window.matchMedia("(pointer: fine)").matches;
-    const allowsMotion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const supportsMouseLikePointer =
+      window.matchMedia("(any-pointer: fine)").matches ||
+      window.matchMedia("(hover: hover)").matches;
+    const allowsMotion = !window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-    if (!supportsFinePointer || !allowsMotion) return;
+    if (!supportsMouseLikePointer || !allowsMotion) return;
 
     let frame = 0;
     let visible = false;
@@ -81,6 +85,8 @@ export default function PointerGlow() {
     };
 
     const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType && event.pointerType !== "mouse") return;
+
       pointer.current.x = event.clientX;
       pointer.current.y = event.clientY;
 

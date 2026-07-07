@@ -63,7 +63,7 @@ export const aboutContent = {
 
 export const experiences = [
   {
-    role: "AI Engineer Intern",
+    role: "AI Engineer",
     company: "EOXS",
     location: "Toronto, Ontario, Canada",
     period: "March 2026 - Present",

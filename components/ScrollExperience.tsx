@@ -582,9 +582,13 @@ export default function ScrollExperience() {
       const context = gsap.context(() => {
         const media = gsap.matchMedia();
 
-        media.add(
-          "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-          () => {
+        media.add("(min-width: 1024px)", () => {
+          if (
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ) {
+            return;
+          }
+
             gsap
               .timeline({
                 scrollTrigger: {
@@ -1018,8 +1022,7 @@ export default function ScrollExperience() {
                 },
               }
             );
-          }
-        );
+        });
 
         media.add(
           "(max-width: 1023px), (prefers-reduced-motion: reduce)",
@@ -1273,7 +1276,7 @@ export default function ScrollExperience() {
               <div className="grid gap-3 border-t border-[#e5e7eb] pt-5 text-sm text-[#4b5563]">
                 <p className="flex items-center gap-3">
                   <BriefcaseBusiness size={16} className="text-[#4f858b]" />
-                  AI Engineer Intern at EOXS
+                  AI Engineer at EOXS
                 </p>
                 <p className="flex items-center gap-3">
                   <GraduationCap size={16} className="text-[#4f858b]" />
