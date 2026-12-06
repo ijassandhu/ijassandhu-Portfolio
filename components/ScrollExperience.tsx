@@ -530,6 +530,18 @@ function ContactForm() {
 
 export default function ScrollExperience() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const [emailCopied, setEmailCopied] = useState(false);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(personalInfo.email);
+      setEmailCopied(true);
+      window.setTimeout(() => setEmailCopied(false), 1800);
+    } catch {
+      // Clipboard unavailable (e.g. insecure context): open the mail client.
+      window.location.href = `mailto:${personalInfo.email}`;
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -1128,6 +1140,31 @@ export default function ScrollExperience() {
               >
                 Resume <ExternalLink size={15} />
               </motion.a>
+              <a
+                aria-label={`Email ${personalInfo.name}`}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[#4b5563] transition-colors hover:border-[#a9bec1] hover:text-[#3f6f74]"
+                href={`mailto:${personalInfo.email}`}
+              >
+                <Mail size={18} />
+              </a>
+              <a
+                aria-label="GitHub"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[#4b5563] transition-colors hover:border-[#a9bec1] hover:text-[#3f6f74]"
+                href={personalInfo.github}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <BrandGithubIcon />
+              </a>
+              <a
+                aria-label="LinkedIn"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[#4b5563] transition-colors hover:border-[#a9bec1] hover:text-[#3f6f74]"
+                href={personalInfo.linkedin}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <BrandLinkedinIcon />
+              </a>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-[#4b5563]">
               <span className="inline-flex items-center gap-2">
@@ -1398,8 +1435,15 @@ export default function ScrollExperience() {
                       {card.icon}
                     </span>
                     <div>
-                      <p className="text-[11px] font-black uppercase tracking-[0.14em] text-[#9ca3af]">
-                        {card.label}
+                      <p
+                        aria-live={card.label === "Email" ? "polite" : undefined}
+                        className="text-[11px] font-black uppercase tracking-[0.14em] text-[#9ca3af]"
+                      >
+                        {card.label === "Email" && emailCopied
+                          ? "Copied to clipboard"
+                          : card.label === "Email"
+                            ? "Email · click to copy"
+                            : card.label}
                       </p>
                       <p className="text-sm font-bold text-[#111827]">
                         {card.value}
@@ -1416,9 +1460,7 @@ export default function ScrollExperience() {
                   <button
                     className="text-left"
                     key={card.label}
-                    onClick={() =>
-                      void navigator.clipboard?.writeText(personalInfo.email)
-                    }
+                    onClick={copyEmail}
                     type="button"
                   >
                     {body}
