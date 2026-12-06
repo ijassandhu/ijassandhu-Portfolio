@@ -15,7 +15,6 @@ import {
   BriefcaseBusiness,
   Code2,
   ExternalLink,
-  FileText,
   GraduationCap,
   Layers3,
   Mail,
@@ -121,26 +120,6 @@ const storyCards = [
   },
 ] as const;
 
-const focusCards = [
-  {
-    icon: <Workflow size={18} />,
-    title: "Claude + MCP Integrations",
-    description:
-      "Connecting Claude to ERPs, email and internal tools, with OAuth and role-based access.",
-  },
-  {
-    icon: <BrainCircuit size={18} />,
-    title: "Knowledge Ingestion",
-    description:
-      "Pipelines that turn mailboxes, calls and conversations into a searchable, cited knowledge base.",
-  },
-  {
-    icon: <FileText size={18} />,
-    title: "Document Intelligence",
-    description:
-      "LLM extraction from industrial PDFs into validated, structured data.",
-  },
-] as const;
 
 const contactCards = [
   {
@@ -265,7 +244,7 @@ function SelectedProjectCard({
       <p className="mb-5 max-w-[35rem] text-sm leading-7 text-[#4b5563]">
         {project.description}
       </p>
-      <ul className="mb-6 grid gap-2">
+      <ul className="mb-6 hidden gap-2 sm:grid">
         {project.bullets.slice(0, 2).map((bullet) => (
           <li
             key={bullet}
@@ -476,7 +455,7 @@ function ContactForm() {
             className="h-11 rounded-lg border border-[#e5e7eb] bg-[#f7f8f8] px-4 text-sm font-medium text-[#111827] outline-none transition-colors placeholder:text-[#9ca3af] focus:border-[#a9bec1]"
             id="contact-name"
             onChange={(event) => setForm({ ...form, name: event.target.value })}
-            placeholder="Your name"
+            placeholder="Jane Smith"
             required
             type="text"
             value={form.name}
@@ -493,7 +472,7 @@ function ContactForm() {
             onChange={(event) =>
               setForm({ ...form, email: event.target.value })
             }
-            placeholder="your@email.com"
+            placeholder="you@company.com"
             required
             suppressHydrationWarning
             type="email"
@@ -512,7 +491,7 @@ function ContactForm() {
           onChange={(event) =>
             setForm({ ...form, message: event.target.value })
           }
-          placeholder="Tell me about your project or opportunity..."
+          placeholder="What role are you hiring for, or which system should Claude connect to?"
           required
           value={form.message}
         />
@@ -1357,27 +1336,24 @@ export default function ScrollExperience() {
             </div>
 
             <div id="skills" className="skills-grid grid gap-4 sm:grid-cols-2">
-              {focusCards.map((card) => (
-                <motion.article
-                  className="skill-card rounded-lg border border-[#e5e7eb] bg-[#f7f8f8] p-5"
-                  key={card.title}
-                  whileHover={{ y: -4 }}
-                >
-                  <span className="mb-5 flex h-10 w-10 items-center justify-center rounded-lg bg-white text-[#3f6f74] shadow-sm">
-                    {card.icon}
-                  </span>
-                  <h3 className="mb-2 text-base font-black text-[#111827]">
-                    {card.title}
-                  </h3>
-                  <p className="text-sm leading-7 text-[#4b5563]">
-                    {card.description}
-                  </p>
-                </motion.article>
-              ))}
+              {/* Phones: one compact card with a tag row per category. */}
+              <article className="mobile-reveal rounded-lg border border-[#e5e7eb] bg-white p-5 shadow-[0_12px_35px_rgba(17,24,39,0.05)] sm:hidden">
+                {skillCategories.map((category) => (
+                  <div
+                    className="border-b border-[#e5e7eb] py-4 first:pt-0 last:border-b-0 last:pb-0"
+                    key={category.label}
+                  >
+                    <h3 className="mb-3 text-[11px] font-black uppercase tracking-[0.14em] text-[#3f6f74]">
+                      {category.label}
+                    </h3>
+                    <TagList tags={category.skills} />
+                  </div>
+                ))}
+              </article>
 
               {skillCategories.map((category) => (
                 <motion.article
-                  className="skill-card rounded-lg border border-[#e5e7eb] bg-white p-5 shadow-[0_12px_35px_rgba(17,24,39,0.05)]"
+                  className="skill-card hidden rounded-lg border border-[#e5e7eb] bg-white p-5 shadow-[0_12px_35px_rgba(17,24,39,0.05)] sm:block"
                   key={category.label}
                   whileHover={{ y: -4 }}
                 >

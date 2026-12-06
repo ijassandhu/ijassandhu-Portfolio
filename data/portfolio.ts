@@ -71,9 +71,8 @@ export const experiences = [
     bullets: [
       "One of three engineers building AskCruz, an AI company-knowledge layer that runs inside Claude. It's live at EOXS, 3GM Steel and Sabre Alloys.",
       "Built and owned the MCP connectors and the OAuth sign-in layer (Dynamic Client Registration, token-based access tiers, audited write access).",
-      "Delivered the technical rollout for Sabre Alloys: 16 mailboxes ingested, and role-based access for 19 users limited by ERP menu.",
+      "Delivered the technical rollout for Sabre Alloys on DigitalOcean: 16 mailboxes ingested, and role-based access for 19 users limited by ERP menu.",
       "Built the ingestion pipelines that turn email, call and team-conversation data into a knowledge wiki stored in Postgres.",
-      "Deployed and operated production services on DigitalOcean, including monitoring and latency fixes.",
     ],
   },
   {
