@@ -70,19 +70,53 @@ body {
   }
 }
 
-.clip-dark,
-.clip-light {
-  clip-path: none;
-}
+/*
+ * Content is visible by default. The circle reveals, pinned card stacks and
+ * progress line are applied by GSAP only when motion is allowed, so the page
+ * still reads correctly without JavaScript or with reduced motion.
+ */
 
-.experience-line-progress {
-  transform: scaleY(0);
+/* Desktop fallback: lay the stacked cards out as a grid until GSAP adds
+   .motion-ready (it never does with reduced motion or without JS). */
+@media (min-width: 1024px) {
+  .scroll-experience:not(.motion-ready) .selected-scene,
+  .scroll-experience:not(.motion-ready) .dark-archive {
+    height: auto;
+    padding-block: 7rem;
+  }
+
+  .scroll-experience:not(.motion-ready) .stack-inner {
+    height: auto;
+  }
+
+  .scroll-experience:not(.motion-ready) .selected-stack,
+  .scroll-experience:not(.motion-ready) .archive-stack {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    min-height: 0;
+    margin-top: 2.5rem;
+  }
+
+  .scroll-experience:not(.motion-ready) .selected-card,
+  .scroll-experience:not(.motion-ready) .archive-card {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    margin: 0;
+  }
+
+  .scroll-experience:not(.motion-ready) .stack-counter {
+    display: none;
+  }
 }
 
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .clip-dark,
   .clip-light {
-    clip-path: circle(0% at 50% 50%);
     will-change: clip-path;
   }
 

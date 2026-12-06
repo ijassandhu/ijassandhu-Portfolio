@@ -213,7 +213,7 @@ function TagList({
           key={tag}
           className="rounded-full px-3 py-1 text-[11px] font-semibold"
           style={{
-            color: dark ? "rgba(255,255,255,0.8)" : "#4f858b",
+            color: dark ? "rgba(255,255,255,0.8)" : "#3f6f74",
             backgroundColor: dark
               ? "rgba(255,255,255,0.07)"
               : "rgba(79,133,139,0.08)",
@@ -239,7 +239,7 @@ function SelectedProjectCard({
   return (
     <article className="selected-card mobile-reveal relative mb-5 w-full transform-gpu overflow-hidden rounded-lg border border-[#e5e7eb] bg-white p-5 shadow-[0_16px_46px_rgba(17,24,39,0.10)] transition-[border-color,box-shadow] duration-200 hover:border-[#a9bec1] hover:shadow-[0_18px_52px_rgba(17,24,39,0.12)] lg:absolute lg:left-1/2 lg:top-1/2 lg:mb-0 lg:w-[520px] lg:p-7">
       <div className="mb-5 flex items-center justify-between gap-4">
-        <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#4f858b]">
+        <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#3f6f74]">
           0{index + 1}
         </span>
         <div className="flex flex-wrap items-center justify-end gap-2">
@@ -249,7 +249,7 @@ function SelectedProjectCard({
           {project.link ? (
             <a
               aria-label={`View code for ${project.title}`}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#d8e4e6] bg-white px-3 py-1 text-[11px] font-bold text-[#4f858b] transition-colors hover:border-[#a9bec1] hover:text-[#3a666b]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#d8e4e6] bg-white px-3 py-1 text-[11px] font-bold text-[#3f6f74] transition-colors hover:border-[#a9bec1] hover:text-[#3a666b]"
               href={project.link}
               rel="noopener noreferrer"
               target="_blank"
@@ -325,7 +325,7 @@ function StoryCard({ card }: { card: (typeof storyCards)[number] }) {
         <span className="text-xs font-black tracking-[0.22em] text-[#a9bec1]">
           {card.eyebrow}
         </span>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f7f8f8] text-[#4f858b]">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f7f8f8] text-[#3f6f74]">
           {card.icon}
         </span>
       </div>
@@ -364,7 +364,7 @@ function ExperienceCard({
                 </span>
               ) : null}
             </div>
-            <p className="text-sm font-bold text-[#4f858b]">{exp.company}</p>
+            <p className="text-sm font-bold text-[#3f6f74]">{exp.company}</p>
           </div>
           <div className="text-left text-xs leading-6 text-[#6b7280] sm:text-right">
             <p>{exp.period}</p>
@@ -439,7 +439,7 @@ function ContactForm() {
   if (submitState === "sent") {
     return (
       <div className="contact-reveal flex min-h-[320px] flex-col items-center justify-center rounded-lg border border-[#e5e7eb] bg-white p-8 text-center shadow-[0_18px_55px_rgba(17,24,39,0.07)]">
-        <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#f7f8f8] text-[#4f858b]">
+        <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#f7f8f8] text-[#3f6f74]">
           <Send size={20} />
         </span>
         <h3 className="mb-2 text-lg font-black text-[#111827]">Message sent</h3>
@@ -448,7 +448,7 @@ function ContactForm() {
           it soon.
         </p>
         <button
-          className="mt-6 text-sm font-bold text-[#4f858b]"
+          className="mt-6 text-sm font-bold text-[#3f6f74]"
           onClick={() => {
             setSubmitState("idle");
             setSubmitMessage("");
@@ -571,7 +571,23 @@ export default function ScrollExperience() {
       const context = gsap.context(() => {
         const media = gsap.matchMedia();
 
-        media.add("(min-width: 1024px)", () => {
+        media.add(
+          "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+          () => {
+          // Stacked card layout only applies once the animation is running;
+          // without it (no JS, reduced motion) cards fall back to a grid.
+          const root = rootRef.current;
+          root?.classList.add("motion-ready");
+
+          const setCounter = (
+            selector: string,
+            current: number,
+            total: number
+          ) => {
+            const element = root?.querySelector(selector);
+            if (element) element.textContent = `0${current} / 0${total}`;
+          };
+
           gsap
             .timeline({
               scrollTrigger: {
@@ -612,10 +628,18 @@ export default function ScrollExperience() {
               scrollTrigger: {
                 trigger: ".selected-scene",
                 start: "top top",
-                end: "+=2700",
+                end: "+=1600",
                 scrub: 0.8,
                 pin: true,
                 anticipatePin: 1,
+                onUpdate: () => {
+                  const time = selectedTimeline.time();
+                  setCounter(
+                    ".selected-counter",
+                    time < 0.48 ? 1 : time < 0.8 ? 2 : 3,
+                    3
+                  );
+                },
               },
             });
 
@@ -754,10 +778,18 @@ export default function ScrollExperience() {
               scrollTrigger: {
                 trigger: ".dark-archive",
                 start: "top top",
-                end: "+=2300",
+                end: "+=1400",
                 scrub: 0.85,
                 pin: true,
                 anticipatePin: 1,
+                onUpdate: () => {
+                  const time = archiveTimeline.time();
+                  setCounter(
+                    ".archive-counter",
+                    time < 0.2 ? 1 : time < 0.56 ? 2 : time < 0.84 ? 3 : 4,
+                    4
+                  );
+                },
               },
             });
 
@@ -957,8 +989,8 @@ export default function ScrollExperience() {
                       dot,
                       {
                         scale: 1.22,
-                        borderColor: "#4f858b",
-                        backgroundColor: "#4f858b",
+                        borderColor: "#3f6f74",
+                        backgroundColor: "#3f6f74",
                         ease: "none",
                       },
                       0
@@ -1005,10 +1037,11 @@ export default function ScrollExperience() {
                 },
               }
             );
+          return () => root?.classList.remove("motion-ready");
         });
 
         media.add(
-          "(max-width: 1023px)",
+          "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
           () => {
             gsap.set(".dark-archive, .about-reveal", { clipPath: "none" });
 
@@ -1085,7 +1118,7 @@ export default function ScrollExperience() {
         </OutlineWord>
         <div className="relative z-10 mx-auto grid min-h-[calc(100svh-4rem)] w-full max-w-6xl grid-cols-1 items-start gap-7 py-3 sm:min-h-[calc(100vh-6rem)] sm:items-center sm:gap-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-16">
           <div className="hero-copy mobile-reveal max-w-2xl">
-            <p className="mb-4 text-[11px] font-black uppercase tracking-[0.22em] text-[#4f858b]">
+            <p className="mb-4 text-[11px] font-black uppercase tracking-[0.22em] text-[#3f6f74]">
               {heroContent.eyebrow}
             </p>
             <h1 className="mb-5 text-[clamp(3rem,7vw,5.9rem)] font-black leading-[0.92] tracking-tight text-[#111827]">
@@ -1107,7 +1140,7 @@ export default function ScrollExperience() {
                 View Case Studies <ArrowRight size={16} />
               </motion.a>
               <motion.a
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-[#e5e7eb] bg-white px-6 text-sm font-bold text-[#374151] transition-colors hover:border-[#a9bec1] hover:text-[#4f858b]"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-[#e5e7eb] bg-white px-6 text-sm font-bold text-[#374151] transition-colors hover:border-[#a9bec1] hover:text-[#3f6f74]"
                 href={personalInfo.resume}
                 rel="noopener noreferrer"
                 target="_blank"
@@ -1119,7 +1152,7 @@ export default function ScrollExperience() {
             </div>
             <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-[#4b5563]">
               <span className="inline-flex items-center gap-2">
-                <MapPin size={15} className="text-[#4f858b]" />
+                <MapPin size={15} className="text-[#3f6f74]" />
                 {personalInfo.location}
               </span>
               <span className="h-1 w-1 rounded-full bg-[#a9bec1]" />
@@ -1152,7 +1185,7 @@ export default function ScrollExperience() {
                     <p className="text-sm font-black text-[#111827]">
                       {personalInfo.name}
                     </p>
-                    <p className="text-xs font-bold text-[#4f858b]">
+                    <p className="text-xs font-bold text-[#3f6f74]">
                       AI Engineer
                     </p>
                   </div>
@@ -1172,9 +1205,9 @@ export default function ScrollExperience() {
         <OutlineWord className="selected-bg-word left-[-0.08em] top-[8%] opacity-80">
           Selected
         </OutlineWord>
-        <div className="relative z-10 mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center lg:h-screen">
+        <div className="stack-inner relative z-10 mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center lg:h-screen">
           <div className="mobile-reveal max-w-xl">
-            <p className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#4f858b]">
+            <p className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#3f6f74]">
               Case Studies
             </p>
             <h2 className="text-[clamp(2.4rem,6vw,5.2rem)] font-black leading-none tracking-tight text-[#111827]">
@@ -1184,8 +1217,11 @@ export default function ScrollExperience() {
               Three production AI systems, shipped for real companies in the US
               and Canada.
             </p>
+            <p className="selected-counter stack-counter mt-6 hidden text-[11px] font-black uppercase tracking-[0.22em] text-[#3f6f74] lg:block">
+              01 / 03
+            </p>
           </div>
-          <div className="relative mt-10 min-h-[560px] lg:absolute lg:inset-0 lg:mt-0">
+          <div className="selected-stack relative mt-10 min-h-[560px] lg:absolute lg:inset-0 lg:mt-0">
             {projects.map((project, index) => (
               <SelectedProjectCard
                 key={project.title}
@@ -1208,7 +1244,7 @@ export default function ScrollExperience() {
         >
           Services
         </OutlineWord>
-        <div className="relative z-10 mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center lg:h-screen">
+        <div className="stack-inner relative z-10 mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center lg:h-screen">
           <div className="mobile-reveal max-w-xl">
             <p className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#a9bec1]">
               Work With Me
@@ -1220,8 +1256,11 @@ export default function ScrollExperience() {
               Based in India, working with US and Canadian teams. Each of
               these is built on systems I&apos;ve already shipped to production.
             </p>
+            <p className="archive-counter stack-counter mt-6 hidden text-[11px] font-black uppercase tracking-[0.22em] text-[#a9bec1] lg:block">
+              01 / 04
+            </p>
           </div>
-          <div className="relative mt-10 min-h-[620px] lg:absolute lg:inset-0 lg:mt-0">
+          <div className="archive-stack relative mt-10 min-h-[620px] lg:absolute lg:inset-0 lg:mt-0">
             {serviceItems.map((item, index) => (
               <ArchiveCard item={item} index={index} key={item.title} />
             ))}
@@ -1253,20 +1292,20 @@ export default function ScrollExperience() {
               <h2 className="mb-1 text-2xl font-black tracking-tight text-[#111827]">
                 Jaskeerat Singh
               </h2>
-              <p className="mb-5 text-sm font-bold text-[#4f858b]">
+              <p className="mb-5 text-sm font-bold text-[#3f6f74]">
                 AI Engineer / MCP &amp; Claude Integrations
               </p>
               <div className="grid gap-3 border-t border-[#e5e7eb] pt-5 text-sm text-[#4b5563]">
                 <p className="flex items-center gap-3">
-                  <BriefcaseBusiness size={16} className="text-[#4f858b]" />
+                  <BriefcaseBusiness size={16} className="text-[#3f6f74]" />
                   AI Engineer at AskCruz
                 </p>
                 <p className="flex items-center gap-3">
-                  <GraduationCap size={16} className="text-[#4f858b]" />
+                  <GraduationCap size={16} className="text-[#3f6f74]" />
                   {aboutContent.education.degree}
                 </p>
                 <p className="flex items-center gap-3">
-                  <MapPin size={16} className="text-[#4f858b]" />
+                  <MapPin size={16} className="text-[#3f6f74]" />
                   {personalInfo.location}
                 </p>
               </div>
@@ -1275,7 +1314,7 @@ export default function ScrollExperience() {
 
           <div className="story-stack grid gap-6 lg:py-[24vh]">
             <div className="mobile-reveal mb-2 max-w-2xl">
-              <p className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#4f858b]">
+              <p className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#3f6f74]">
                 About
               </p>
               <h2 className="text-[clamp(2.3rem,5vw,4.5rem)] font-black leading-none tracking-tight text-[#111827]">
@@ -1296,7 +1335,7 @@ export default function ScrollExperience() {
         <GridBackground />
         <div className="relative z-10 mx-auto w-full max-w-6xl">
           <div className="mobile-reveal mb-14 max-w-2xl">
-            <p className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#4f858b]">
+            <p className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#3f6f74]">
               Experience / Skills
             </p>
             <h2 className="text-[clamp(2.2rem,5vw,4.2rem)] font-black leading-none tracking-tight text-[#111827]">
@@ -1307,7 +1346,7 @@ export default function ScrollExperience() {
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
             <div className="experience-list relative grid gap-7">
               <div className="absolute left-[17px] top-3 hidden h-[calc(100%-1.5rem)] w-px bg-[#e5e7eb] sm:block" />
-              <div className="experience-line-progress absolute left-[17px] top-3 hidden h-[calc(100%-1.5rem)] w-px origin-top bg-[#4f858b] sm:block" />
+              <div className="experience-line-progress absolute left-[17px] top-3 hidden h-[calc(100%-1.5rem)] w-px origin-top bg-[#3f6f74] sm:block" />
               {experiences.map((exp, index) => (
                 <ExperienceCard
                   exp={exp}
@@ -1324,7 +1363,7 @@ export default function ScrollExperience() {
                   key={card.title}
                   whileHover={{ y: -4 }}
                 >
-                  <span className="mb-5 flex h-10 w-10 items-center justify-center rounded-lg bg-white text-[#4f858b] shadow-sm">
+                  <span className="mb-5 flex h-10 w-10 items-center justify-center rounded-lg bg-white text-[#3f6f74] shadow-sm">
                     {card.icon}
                   </span>
                   <h3 className="mb-2 text-base font-black text-[#111827]">
@@ -1343,10 +1382,10 @@ export default function ScrollExperience() {
                   whileHover={{ y: -4 }}
                 >
                   <div className="mb-4 flex items-center gap-3">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f7f8f8] text-[#4f858b]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f7f8f8] text-[#3f6f74]">
                       <Code2 size={16} />
                     </span>
-                    <h3 className="text-sm font-black uppercase tracking-[0.12em] text-[#4f858b]">
+                    <h3 className="text-sm font-black uppercase tracking-[0.12em] text-[#3f6f74]">
                       {category.label}
                     </h3>
                   </div>
@@ -1365,7 +1404,7 @@ export default function ScrollExperience() {
         <GridBackground />
         <div className="relative z-10 mx-auto grid w-full max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-16">
           <div>
-            <p className="contact-reveal mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#4f858b]">
+            <p className="contact-reveal mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#3f6f74]">
               Contact
             </p>
             <h2 className="contact-reveal mb-5 text-[clamp(2.3rem,5vw,4.7rem)] font-black leading-none tracking-tight text-[#111827]">
@@ -1379,7 +1418,7 @@ export default function ScrollExperience() {
               {contactCards.map((card) => {
                 const body = (
                   <div className="contact-reveal flex items-center gap-4 rounded-lg border border-[#e5e7eb] bg-white p-4 shadow-[0_10px_30px_rgba(17,24,39,0.05)]">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#f7f8f8] text-[#4f858b]">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#f7f8f8] text-[#3f6f74]">
                       {card.icon}
                     </span>
                     <div>
@@ -1416,7 +1455,7 @@ export default function ScrollExperience() {
             <div className="contact-reveal mt-5 flex gap-3">
               <a
                 aria-label="GitHub"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[#4b5563] transition-colors hover:border-[#a9bec1] hover:text-[#4f858b]"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[#4b5563] transition-colors hover:border-[#a9bec1] hover:text-[#3f6f74]"
                 href={personalInfo.github}
                 rel="noopener noreferrer"
                 target="_blank"
@@ -1425,7 +1464,7 @@ export default function ScrollExperience() {
               </a>
               <a
                 aria-label="LinkedIn"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[#4b5563] transition-colors hover:border-[#a9bec1] hover:text-[#4f858b]"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[#4b5563] transition-colors hover:border-[#a9bec1] hover:text-[#3f6f74]"
                 href={personalInfo.linkedin}
                 rel="noopener noreferrer"
                 target="_blank"
