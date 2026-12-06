@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Send } from "lucide-react";
+import { Mail, MapPin, Send } from "lucide-react";
 import { personalInfo } from "@/data/portfolio";
 
 const GitHubIcon = () => (
@@ -27,12 +27,6 @@ const contactCards: ContactCard[] = [
     label: "Email",
     value: personalInfo.email,
     href: `mailto:${personalInfo.email}`,
-  },
-  {
-    icon: <Phone size={15} />,
-    label: "Phone",
-    value: personalInfo.phone,
-    href: `tel:${personalInfo.phone.replace(/\s/g, "")}`,
   },
   {
     icon: <MapPin size={15} />,

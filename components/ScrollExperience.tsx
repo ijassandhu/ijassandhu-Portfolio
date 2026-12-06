@@ -20,7 +20,6 @@ import {
   Layers3,
   Mail,
   MapPin,
-  Phone,
   Send,
   Workflow,
 } from "lucide-react";
@@ -64,53 +63,49 @@ function BrandLinkedinIcon() {
   );
 }
 
-const archiveItems = [
+const serviceItems = [
   {
-    title: "Extraction Reliability",
+    title: "Connect Claude to Your Systems",
+    label: "MCP Integration",
+    description:
+      "Your ERP, CRM or email connected to Claude over MCP, with OAuth sign-in and role-based access.",
+    tags: ["MCP", "OAuth", "Odoo / ERP"],
+  },
+  {
+    title: "Email & Calls → Knowledge Base",
+    label: "Knowledge Ingestion",
+    description:
+      "Mailboxes, call recordings and team conversations turned into a searchable, cited, access-controlled knowledge base.",
+    tags: ["Ingestion", "PostgreSQL", "Claude"],
+  },
+  {
+    title: "Document Extraction Pipelines",
     label: "Document AI",
     description:
-      "Prompt validation, retries, and output checks for manufacturer-specific MTR layouts.",
-    tags: ["MTR PDFs", "JSON", "Validation"],
-    link: personalInfo.github,
+      "PDFs and other unstructured documents turned into validated, structured data your workflows can use.",
+    tags: ["PDF", "JSON", "Validation"],
   },
   {
-    title: "Retrieval Systems",
-    label: "RAG Lab",
+    title: "Production Rollout",
+    label: "Deployment",
     description:
-      "Embeddings, semantic search, and answer generation over focused knowledge bases.",
-    tags: ["LangChain", "FAISS", "Streamlit"],
-    link: personalInfo.github,
-  },
-  {
-    title: "Multimodal Flows",
-    label: "Vision AI",
-    description:
-      "Voice, image understanding, LLM reasoning, and audio responses inside one assistant loop.",
-    tags: ["Vision", "STT", "TTS"],
-    link: personalInfo.github,
-  },
-  {
-    title: "Automation Stack",
-    label: "Workflow AI",
-    description:
-      "LLMs connected with APIs, tools, and business workflows to reduce manual operations.",
-    tags: ["n8n", "APIs", "Python"],
-    link: personalInfo.github,
+      "Servers, monitoring and access control set up so your team can rely on the AI system every day.",
+    tags: ["DigitalOcean", "nginx", "Access Tiers"],
   },
 ] as const;
 
 const storyCards = [
   {
     eyebrow: "01",
-    title: "AI Journey",
+    title: "What I Build",
     body: aboutContent.paragraphs[0],
-    icon: <BrainCircuit size={18} />,
+    icon: <Workflow size={18} />,
   },
   {
     eyebrow: "02",
-    title: "What I Build",
+    title: "What I Care About",
     body: aboutContent.paragraphs[1],
-    icon: <Workflow size={18} />,
+    icon: <Layers3 size={18} />,
   },
   {
     eyebrow: "03",
@@ -120,30 +115,30 @@ const storyCards = [
   },
   {
     eyebrow: "04",
-    title: "Why I'm Different",
+    title: "How I Work",
     body: aboutContent.paragraphs[2],
-    icon: <Layers3 size={18} />,
+    icon: <BrainCircuit size={18} />,
   },
 ] as const;
 
 const focusCards = [
   {
-    icon: <FileText size={18} />,
-    title: "Document Intelligence",
+    icon: <Workflow size={18} />,
+    title: "Claude + MCP Integrations",
     description:
-      "LLM extraction from industrial PDFs into structured, validated outputs.",
+      "Connecting Claude to ERPs, email and internal tools, with OAuth and role-based access.",
   },
   {
     icon: <BrainCircuit size={18} />,
-    title: "RAG Systems",
+    title: "Knowledge Ingestion",
     description:
-      "Semantic retrieval pipelines for focused, domain-aware question answering.",
+      "Pipelines that turn mailboxes, calls and conversations into a searchable, cited knowledge base.",
   },
   {
-    icon: <Workflow size={18} />,
-    title: "AI Automation",
+    icon: <FileText size={18} />,
+    title: "Document Intelligence",
     description:
-      "LLM workflows connected to APIs, tools, and practical business operations.",
+      "LLM extraction from industrial PDFs into validated, structured data.",
   },
 ] as const;
 
@@ -155,15 +150,9 @@ const contactCards = [
     href: undefined,
   },
   {
-    icon: <Phone size={16} />,
-    label: "Phone",
-    value: personalInfo.phone,
-    href: `tel:${personalInfo.phone.replace(/\s/g, "")}`,
-  },
-  {
     icon: <MapPin size={16} />,
     label: "Location",
-    value: personalInfo.location,
+    value: `${personalInfo.location} · Remote with US teams`,
     href: undefined,
   },
 ] as const;
@@ -257,15 +246,17 @@ function SelectedProjectCard({
           <span className="rounded-full border border-[#e5e7eb] bg-[#f7f8f8] px-3 py-1 text-[11px] font-semibold text-[#4b5563]">
             {project.type}
           </span>
-          <a
-            aria-label={`View code for ${project.title}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#d8e4e6] bg-white px-3 py-1 text-[11px] font-bold text-[#4f858b] transition-colors hover:border-[#a9bec1] hover:text-[#3a666b]"
-            href={project.link}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Code <ExternalLink size={13} />
-          </a>
+          {project.link ? (
+            <a
+              aria-label={`View code for ${project.title}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#d8e4e6] bg-white px-3 py-1 text-[11px] font-bold text-[#4f858b] transition-colors hover:border-[#a9bec1] hover:text-[#3a666b]"
+              href={project.link}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {project.linkLabel} <ExternalLink size={13} />
+            </a>
+          ) : null}
         </div>
       </div>
       <h3 className="mb-3 text-[1.45rem] font-black leading-tight tracking-tight text-[#111827] lg:text-[1.9rem]">
@@ -296,7 +287,7 @@ function ArchiveCard({
   item,
   index,
 }: {
-  item: (typeof archiveItems)[number];
+  item: (typeof serviceItems)[number];
   index: number;
 }) {
   return (
@@ -306,15 +297,13 @@ function ArchiveCard({
           {item.label}
         </span>
         <div className="flex items-center gap-3">
-          <span className="text-xs text-white/35">A{index + 1}</span>
+          <span className="text-xs text-white/35">0{index + 1}</span>
           <a
-            aria-label={`Open archive for ${item.title}`}
+            aria-label={`Discuss ${item.title}`}
             className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-bold text-[#a9bec1] transition-colors hover:border-[#a9bec1]/40 hover:text-white"
-            href={item.link}
-            rel="noopener noreferrer"
-            target="_blank"
+            href="#contact"
           >
-            Open <ExternalLink size={13} />
+            Discuss <ArrowRight size={13} />
           </a>
         </div>
       </div>
@@ -1115,7 +1104,7 @@ export default function ScrollExperience() {
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
               >
-                Selected Works <ArrowRight size={16} />
+                View Case Studies <ArrowRight size={16} />
               </motion.a>
               <motion.a
                 className="inline-flex h-11 items-center gap-2 rounded-full border border-[#e5e7eb] bg-white px-6 text-sm font-bold text-[#374151] transition-colors hover:border-[#a9bec1] hover:text-[#4f858b]"
@@ -1135,7 +1124,7 @@ export default function ScrollExperience() {
               </span>
               <span className="h-1 w-1 rounded-full bg-[#a9bec1]" />
               <span>
-                Open to AI engineering roles and applied AI collaborations
+                Open to AI Engineer roles and freelance projects
               </span>
             </div>
           </div>
@@ -1186,14 +1175,14 @@ export default function ScrollExperience() {
         <div className="relative z-10 mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center lg:h-screen">
           <div className="mobile-reveal max-w-xl">
             <p className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#4f858b]">
-              Explore Projects
+              Case Studies
             </p>
             <h2 className="text-[clamp(2.4rem,6vw,5.2rem)] font-black leading-none tracking-tight text-[#111827]">
-              Explore Projects
+              Selected Work
             </h2>
             <p className="mt-5 max-w-lg text-base leading-8 text-[#4b5563]">
-              Three practical AI systems, scrubbed through the viewport as the
-              page moves.
+              Three production AI systems, shipped for real companies in the US
+              and Canada.
             </p>
           </div>
           <div className="relative mt-10 min-h-[560px] lg:absolute lg:inset-0 lg:mt-0">
@@ -1209,7 +1198,7 @@ export default function ScrollExperience() {
       </section>
 
       <section
-        id="archive"
+        id="services"
         className="dark-archive clip-dark relative min-h-screen overflow-hidden bg-[#090d10] px-5 py-20 text-white sm:px-8 lg:h-screen lg:py-0"
       >
         <GridBackground dark />
@@ -1217,23 +1206,23 @@ export default function ScrollExperience() {
           className="archive-bg-word right-[-0.16em] top-[10%] opacity-90"
           dark
         >
-          Archive
+          Services
         </OutlineWord>
         <div className="relative z-10 mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center lg:h-screen">
           <div className="mobile-reveal max-w-xl">
             <p className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#a9bec1]">
-              Digital Archive
+              Work With Me
             </p>
             <h2 className="text-[clamp(2.4rem,6vw,5.1rem)] font-black leading-none tracking-tight text-white">
-              Engineering Focus
+              Freelance Services
             </h2>
             <p className="mt-5 max-w-lg text-base leading-8 text-white/62">
-              A darker archive layer for the experiments, patterns, and
-              implementation muscles behind the featured work.
+              Based in India, working with US and Canadian teams. Each of
+              these is built on systems I&apos;ve already shipped to production.
             </p>
           </div>
           <div className="relative mt-10 min-h-[620px] lg:absolute lg:inset-0 lg:mt-0">
-            {archiveItems.map((item, index) => (
+            {serviceItems.map((item, index) => (
               <ArchiveCard item={item} index={index} key={item.title} />
             ))}
           </div>
@@ -1265,12 +1254,12 @@ export default function ScrollExperience() {
                 Jaskeerat Singh
               </h2>
               <p className="mb-5 text-sm font-bold text-[#4f858b]">
-                AI Engineer / LLM Systems
+                AI Engineer / MCP &amp; Claude Integrations
               </p>
               <div className="grid gap-3 border-t border-[#e5e7eb] pt-5 text-sm text-[#4b5563]">
                 <p className="flex items-center gap-3">
                   <BriefcaseBusiness size={16} className="text-[#4f858b]" />
-                  AI Engineer at EOXS
+                  AI Engineer at AskCruz
                 </p>
                 <p className="flex items-center gap-3">
                   <GraduationCap size={16} className="text-[#4f858b]" />
@@ -1383,8 +1372,8 @@ export default function ScrollExperience() {
               Let&apos;s build intelligent systems together.
             </h2>
             <p className="contact-reveal mb-8 max-w-lg text-base leading-8 text-[#4b5563]">
-              Open to AI Engineer roles, freelance AI automation projects, and
-              collaboration opportunities.
+              Hiring for an AI Engineer, or have a system Claude should be
+              connected to? Let&apos;s talk.
             </p>
             <div className="grid gap-3">
               {contactCards.map((card) => {

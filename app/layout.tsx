@@ -13,33 +13,34 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Jaskeerat Singh | AI Engineer",
+  title: "Jaskeerat Singh | AI Engineer · MCP & Claude Integrations",
   description:
-    "AI Engineer based in Chandigarh, India building LLM applications, RAG pipelines, Document AI systems, and AI automation workflows.",
+    "AI Engineer connecting Claude to the systems companies run on (email, calls and ERP) over MCP, with OAuth and role-based access. One of three engineers building AskCruz, live at three companies in the US and Canada.",
   keywords: [
     "Jaskeerat Singh",
     "AI Engineer",
-    "LLM Engineer",
-    "RAG Developer",
+    "MCP",
+    "Model Context Protocol",
+    "Claude",
+    "Enterprise AI",
+    "OAuth",
     "Document AI",
-    "AI Automation",
-    "LangChain",
-    "Next.js",
+    "AskCruz",
     "Python",
-    "Chandigarh",
+    "Freelance AI Engineer",
   ],
   authors: [{ name: "Jaskeerat Singh" }],
   openGraph: {
-    title: "Jaskeerat Singh | AI Engineer",
+    title: "Jaskeerat Singh | AI Engineer · MCP & Claude Integrations",
     description:
-      "AI Engineer building practical LLM, RAG, Document AI, and automation systems.",
+      "I build production AI that works on a company's real data: connected to email, calls and ERP, with access control from day one. Open to AI Engineer roles and freelance projects.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Jaskeerat Singh | AI Engineer",
+    title: "Jaskeerat Singh | AI Engineer · MCP & Claude Integrations",
     description:
-      "AI Engineer building practical LLM, RAG, Document AI, and automation systems.",
+      "I build production AI that works on a company's real data: connected to email, calls and ERP, with access control from day one. Open to AI Engineer roles and freelance projects.",
   },
 };
 
