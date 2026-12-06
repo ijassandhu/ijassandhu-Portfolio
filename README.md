@@ -28,6 +28,16 @@ MONGODB_MESSAGES_COLLECTION=messages
 ```
 
 `MONGODB_DB` defaults to `portfolio` and `MONGODB_MESSAGES_COLLECTION` defaults to `messages` if omitted.
+
+To get an email for each new message, add a [Resend](https://resend.com) API key:
+
+```bash
+RESEND_API_KEY=re_...
+CONTACT_NOTIFY_EMAIL=ijassandhu.dev@gmail.com   # optional, this is the default
+CONTACT_FROM_EMAIL="Portfolio Contact <onboarding@resend.dev>"   # optional
+```
+
+With the default `onboarding@resend.dev` sender, Resend only delivers to the email address of your Resend account, so sign up with the address that should receive the notifications. Replying to the email goes to the visitor. The form succeeds if either MongoDB or Resend accepts the message.
 Do not prefix these variables with `NEXT_PUBLIC_`; they should stay server-only.
 
 For Vercel, redeploy after changing environment variables. If Atlas rejects the request with a TLS or network error, confirm that **Atlas > Network Access** allows Vercel to connect. The simplest production setup is to allow `0.0.0.0/0` in Atlas Network Access, then keep the database user password strong. This project pins Node to `22.x` in `package.json`; after redeploying, Vercel function logs should no longer show `nodejs24.x`.

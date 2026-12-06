@@ -88,10 +88,31 @@ export async function POST(request: Request) {
     return jsonResponse({ error: "Message is too long." }, 400);
   }
 
-  if (!process.env.MONGODB_URI) {
-    return jsonResponse({ error: "Contact form database is not configured yet." }, 503);
+  const hasDatabase = Boolean(process.env.MONGODB_URI);
+  const hasEmail = Boolean(process.env.RESEND_API_KEY);
+
+  if (!hasDatabase && !hasEmail) {
+    return jsonResponse({ error: "Contact form is not configured yet." }, 503);
   }
 
+  const contact = { name, email: email.toLowerCase(), message };
+
+  // Save and notify in parallel; the message is delivered if either succeeds.
+  const [saved, notified] = await Promise.all([
+    hasDatabase ? saveMessage(contact, request) : Promise.resolve(false),
+    hasEmail ? sendNotification(contact) : Promise.resolve(false),
+  ]);
+
+  if (!saved && !notified) {
+    return jsonResponse({ error: "Message could not be sent right now." }, 502);
+  }
+
+  return jsonResponse({ ok: true }, 200);
+}
+
+type Contact = { name: string; email: string; message: string };
+
+async function saveMessage(contact: Contact, request: Request) {
   const dbName = process.env.MONGODB_DB || "portfolio";
   const collectionName = process.env.MONGODB_MESSAGES_COLLECTION || "messages";
 
@@ -99,9 +120,7 @@ export async function POST(request: Request) {
     const client = await getMongoClient();
 
     await client.db(dbName).collection(collectionName).insertOne({
-      name,
-      email: email.toLowerCase(),
-      message,
+      ...contact,
       status: "unread",
       source: "portfolio-contact-form",
       createdAt: new Date(),
@@ -110,27 +129,59 @@ export async function POST(request: Request) {
         referrer: request.headers.get("referer"),
       },
     });
+
+    return true;
   } catch (error) {
     const details = getErrorDetails(error);
-    const connectionInfo = getMongoConnectionInfo();
 
     console.error("MongoDB contact insert failed", {
       dbName,
       collectionName,
-      ...connectionInfo,
+      ...getMongoConnectionInfo(),
       errorName: details.errorName,
       errorMessage: details.errorMessage,
       code: details.code,
     });
 
-    return jsonResponse(
-      {
-        error: "Message could not be saved right now.",
-        code: details.code,
-      },
-      502
-    );
+    return false;
   }
+}
 
-  return jsonResponse({ ok: true }, 200);
+async function sendNotification(contact: Contact) {
+  const to = process.env.CONTACT_NOTIFY_EMAIL || "ijassandhu.dev@gmail.com";
+  const from =
+    process.env.CONTACT_FROM_EMAIL || "Portfolio Contact <onboarding@resend.dev>";
+
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        reply_to: contact.email,
+        subject: `Portfolio message from ${contact.name}`,
+        text: `Name: ${contact.name}\nEmail: ${contact.email}\n\n${contact.message}`,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) {
+      console.error("Resend notification failed", {
+        status: response.status,
+        body: await response.text(),
+      });
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    console.error("Resend notification failed", {
+      errorMessage: error instanceof Error ? error.message : String(error),
+    });
+    return false;
+  }
 }

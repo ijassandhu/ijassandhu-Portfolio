@@ -13,6 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://ijassandhu.vercel.app"),
   title: "Jaskeerat Singh | AI Engineer · MCP & Claude Integrations",
   description:
     "AI Engineer connecting Claude to the systems companies run on (email, calls and ERP) over MCP, with OAuth and role-based access. One of three engineers building AskCruz, live at three companies in the US and Canada.",

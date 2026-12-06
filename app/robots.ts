@@ -6,6 +6,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://jaskeeratsingh.com/sitemap.xml",
+    sitemap: "https://ijassandhu.vercel.app/sitemap.xml",
   };
 }
