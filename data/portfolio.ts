@@ -121,10 +121,10 @@ export const projects = [
     title: "AskCruz: Claude ↔ Company Systems over MCP",
     type: "Enterprise AI / MCP Integration",
     description:
-      "Claude can't see a company's email, calls or ERP, and when it can, each employee should only see what their role allows. AskCruz ships inside Claude through MCP and skill files, and is in production at EOXS, 3GM Steel and Sabre Alloys.",
+      "AskCruz connects Claude to a company's email, calls and ERP through MCP, so each employee sees only what their role allows. Live at EOXS, 3GM Steel and Sabre Alloys.",
     stack: ["MCP", "OAuth 2.0", "Python", "PostgreSQL", "Starlette", "Claude"],
     bullets: [
-      "Built MCP servers and a unified OAuth sign-in connector (Dynamic Client Registration, 1-hour access and 30-day refresh tokens) where each user's token sets their access tier.",
+      "Built MCP servers and a unified OAuth sign-in connector, where each user's token sets their access tier.",
       "Gave Claude write access to the team's Odoo workspace, with two-step confirmation and every change recorded under the user who made it.",
       "In production at EOXS, 3GM Steel and Sabre Alloys.",
     ],

@@ -491,7 +491,7 @@ function ContactForm() {
           onChange={(event) =>
             setForm({ ...form, message: event.target.value })
           }
-          placeholder="What role are you hiring for, or which system should Claude connect to?"
+          placeholder="Tell me about the role or project you have in mind..."
           required
           value={form.message}
         />
@@ -570,13 +570,20 @@ export default function ScrollExperience() {
           const root = rootRef.current;
           root?.classList.add("motion-ready");
 
-          const setCounter = (
+          // Update the "01 / 03" counter and keep only the front card in the
+          // tab order, so keyboard focus never lands on a hidden card.
+          const setActiveCard = (
             selector: string,
-            current: number,
-            total: number
+            cards: HTMLElement[],
+            current: number
           ) => {
             const element = root?.querySelector(selector);
-            if (element) element.textContent = `0${current} / 0${total}`;
+            if (element) {
+              element.textContent = `0${current} / 0${cards.length}`;
+            }
+            cards.forEach((card, index) => {
+              card.inert = index !== current - 1;
+            });
           };
 
           gsap
@@ -625,14 +632,15 @@ export default function ScrollExperience() {
                 anticipatePin: 1,
                 onUpdate: () => {
                   const time = selectedTimeline.time();
-                  setCounter(
+                  setActiveCard(
                     ".selected-counter",
-                    time < 0.48 ? 1 : time < 0.8 ? 2 : 3,
-                    3
+                    selectedCards,
+                    time < 0.48 ? 1 : time < 0.8 ? 2 : 3
                   );
                 },
               },
             });
+            setActiveCard(".selected-counter", selectedCards, 1);
 
             selectedTimeline
               .fromTo(
@@ -775,14 +783,15 @@ export default function ScrollExperience() {
                 anticipatePin: 1,
                 onUpdate: () => {
                   const time = archiveTimeline.time();
-                  setCounter(
+                  setActiveCard(
                     ".archive-counter",
-                    time < 0.2 ? 1 : time < 0.56 ? 2 : time < 0.84 ? 3 : 4,
-                    4
+                    archiveCards,
+                    time < 0.2 ? 1 : time < 0.56 ? 2 : time < 0.84 ? 3 : 4
                   );
                 },
               },
             });
+            setActiveCard(".archive-counter", archiveCards, 1);
 
             archiveTimeline
               .fromTo(
@@ -1028,7 +1037,12 @@ export default function ScrollExperience() {
                 },
               }
             );
-          return () => root?.classList.remove("motion-ready");
+          return () => {
+            root?.classList.remove("motion-ready");
+            [...selectedCards, ...archiveCards].forEach((card) => {
+              card.inert = false;
+            });
+          };
         });
 
         media.add(
