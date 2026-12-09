@@ -12,21 +12,23 @@ import { motion } from "framer-motion";
 import {
   ArrowRight,
   BrainCircuit,
-  BriefcaseBusiness,
+  Clapperboard,
   Code2,
+  Crown,
   ExternalLink,
   GraduationCap,
-  Layers3,
   Mail,
   MapPin,
   Send,
-  Workflow,
 } from "lucide-react";
 import {
+  aboutCards,
   aboutContent,
+  aboutPhotos,
   credibilityItems,
   experiences,
   heroContent,
+  heroProof,
   personalInfo,
   projects,
   skillCategories,
@@ -90,33 +92,6 @@ const serviceItems = [
     description:
       "Servers, monitoring and access control set up so your team can rely on the AI system every day.",
     tags: ["DigitalOcean", "nginx", "Access Tiers"],
-  },
-] as const;
-
-const storyCards = [
-  {
-    eyebrow: "01",
-    title: "What I Build",
-    body: aboutContent.paragraphs[0],
-    icon: <Workflow size={18} />,
-  },
-  {
-    eyebrow: "02",
-    title: "What I Care About",
-    body: aboutContent.paragraphs[1],
-    icon: <Layers3 size={18} />,
-  },
-  {
-    eyebrow: "03",
-    title: "Education",
-    body: `${aboutContent.education.degree} at ${aboutContent.education.institution}. ${aboutContent.education.period}.`,
-    icon: <GraduationCap size={18} />,
-  },
-  {
-    eyebrow: "04",
-    title: "How I Work",
-    body: aboutContent.paragraphs[2],
-    icon: <BrainCircuit size={18} />,
   },
 ] as const;
 
@@ -297,21 +272,91 @@ function ArchiveCard({
   );
 }
 
-function StoryCard({ card }: { card: (typeof storyCards)[number] }) {
+function PhotoCarousel() {
+  const [active, setActive] = useState(0);
+  const count = aboutPhotos.length;
+
+  // Auto-advance; restarts after a manual pick. Off for reduced motion.
+  useEffect(() => {
+    if (count < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const timer = window.setInterval(
+      () => setActive((index) => (index + 1) % count),
+      3500
+    );
+    return () => window.clearInterval(timer);
+  }, [count, active]);
+
   return (
-    <article className="story-card mobile-reveal rounded-lg border border-[#e5e7eb] bg-white p-6 shadow-[0_18px_55px_rgba(17,24,39,0.07)] lg:p-8">
-      <div className="mb-6 flex items-center justify-between">
-        <span className="text-xs font-black tracking-[0.22em] text-[#a9bec1]">
-          {card.eyebrow}
+    <article className="about-card mobile-reveal relative min-h-[440px] overflow-hidden rounded-lg border border-[#e5e7eb] bg-white shadow-[0_18px_55px_rgba(17,24,39,0.08)] sm:col-span-2 lg:col-span-1 lg:row-span-2">
+      {aboutPhotos.map((photo, index) => (
+        <div
+          aria-hidden={index !== active}
+          className={`absolute inset-0 transition-opacity duration-700 ${
+            index === active ? "opacity-100" : "opacity-0"
+          }`}
+          key={index}
+        >
+          <Image
+            alt={photo.alt}
+            className="object-cover"
+            fill
+            sizes="(max-width: 1024px) 90vw, 380px"
+            src={photo.src}
+            style={{ objectPosition: photo.position }}
+          />
+        </div>
+      ))}
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-black/60 to-transparent p-5 pt-20">
+        <div>
+          <p className="text-lg font-black text-white">{personalInfo.name}</p>
+          <p className="text-xs font-bold text-white/80">AI Engineer at AskCruz</p>
+        </div>
+        <div className="flex gap-1.5 pb-1">
+          {aboutPhotos.map((_, index) => (
+            <button
+              aria-label={`Show photo ${index + 1}`}
+              aria-pressed={index === active}
+              className={`h-2 rounded-full transition-all ${
+                index === active ? "w-5 bg-white" : "w-2 bg-white/50"
+              }`}
+              key={index}
+              onClick={() => setActive(index)}
+              type="button"
+            />
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function AboutCard({
+  icon,
+  label,
+  title,
+  children,
+}: {
+  icon: ReactNode;
+  label: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <article className="about-card mobile-reveal flex flex-col rounded-lg border border-[#e5e7eb] bg-white p-6 shadow-[0_18px_55px_rgba(17,24,39,0.07)]">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <span className="text-[11px] font-black uppercase tracking-[0.18em] text-[#3f6f74]">
+          {label}
         </span>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f7f8f8] text-[#3f6f74]">
-          {card.icon}
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f7f8f8] text-[#3f6f74]">
+          {icon}
         </span>
       </div>
-      <h3 className="mb-3 text-2xl font-black tracking-tight text-[#111827]">
-        {card.title}
+      <h3 className="mb-2 text-xl font-black tracking-tight text-[#111827]">
+        {title}
       </h3>
-      <p className="text-[15px] leading-8 text-[#4b5563]">{card.body}</p>
+      {children}
     </article>
   );
 }
@@ -904,21 +949,6 @@ export default function ScrollExperience() {
               .timeline({
                 scrollTrigger: {
                   trigger: ".about-reveal",
-                  start: "top 86%",
-                  end: "top top",
-                  scrub: true,
-                },
-              })
-              .fromTo(
-                ".about-reveal",
-                { clipPath: "circle(0% at 50% 50%)" },
-                { clipPath: "circle(155% at 50% 50%)", ease: "none" }
-              );
-
-            gsap
-              .timeline({
-                scrollTrigger: {
-                  trigger: ".about-reveal",
                   start: "top bottom",
                   end: "bottom top",
                   scrub: true,
@@ -931,28 +961,22 @@ export default function ScrollExperience() {
                 0
               );
 
-            gsap.utils.toArray<HTMLElement>(".story-card").forEach((card) => {
-              gsap
-                .timeline({
-                  scrollTrigger: {
-                    trigger: card,
-                    start: "top 72%",
-                    end: "bottom 38%",
-                    scrub: 0.55,
-                  },
-                })
-                .fromTo(
-                  card,
-                  { y: 54, scale: 0.92, autoAlpha: 0.36 },
-                  { y: 0, scale: 1.04, autoAlpha: 1, ease: "none" }
-                )
-                .to(card, {
-                  y: -28,
-                  scale: 0.97,
-                  autoAlpha: 0.55,
-                  ease: "none",
-                });
-            });
+            gsap.fromTo(
+              ".about-card",
+              { y: 34, autoAlpha: 0 },
+              {
+                y: 0,
+                autoAlpha: 1,
+                duration: 0.75,
+                stagger: 0.08,
+                ease: "power3.out",
+                scrollTrigger: {
+                  trigger: ".about-grid",
+                  start: "top 78%",
+                  once: true,
+                },
+              }
+            );
 
             gsap.fromTo(
               ".experience-line-progress",
@@ -1048,7 +1072,7 @@ export default function ScrollExperience() {
         media.add(
           "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
           () => {
-            gsap.set(".dark-archive, .about-reveal", { clipPath: "none" });
+            gsap.set(".dark-archive", { clipPath: "none" });
 
             gsap.utils
               .toArray<HTMLElement>(".mobile-reveal")
@@ -1132,8 +1156,17 @@ export default function ScrollExperience() {
             <p className="mb-5 max-w-xl text-[clamp(1.05rem,2vw,1.35rem)] font-bold leading-8 text-[#1f2937]">
               {heroContent.headline}
             </p>
-            <p className="mb-8 max-w-lg text-base leading-8 text-[#4b5563]">
-              {heroContent.paragraph}
+            <p className="mb-8 max-w-xl border-l-2 border-[#4f858b] pl-4 text-sm leading-6 text-[#4b5563]">
+              <span className="font-semibold">{heroProof.label}</span>{" "}
+              {heroProof.companies.map((company, index) => (
+                <span key={company}>
+                  {index > 0 && " · "}
+                  <span className="whitespace-nowrap font-black text-[#111827]">
+                    {company}
+                  </span>
+                </span>
+              ))}
+              <span className="whitespace-nowrap">, across the {heroProof.region}</span>
             </p>
             <div className="mb-7 flex flex-wrap gap-3">
               <motion.a
@@ -1264,101 +1297,6 @@ export default function ScrollExperience() {
       </section>
 
       <section
-        id="services"
-        className="dark-archive clip-dark relative min-h-screen overflow-hidden bg-[#090d10] px-5 py-20 text-white sm:px-8 lg:h-screen lg:py-0"
-      >
-        <GridBackground dark />
-        <OutlineWord
-          className="archive-bg-word right-[-0.16em] top-[10%] opacity-90"
-          dark
-        >
-          Services
-        </OutlineWord>
-        <div className="stack-inner relative z-10 mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center lg:h-screen">
-          <div className="mobile-reveal max-w-xl">
-            <p className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#a9bec1]">
-              Work With Me
-            </p>
-            <h2 className="text-[clamp(2.4rem,6vw,5.1rem)] font-black leading-none tracking-tight text-white">
-              Freelance Services
-            </h2>
-            <p className="mt-5 max-w-lg text-base leading-8 text-white/62">
-              Based in India, working with US and Canadian teams. Each of
-              these is built on systems I&apos;ve already shipped to production.
-            </p>
-            <p className="archive-counter stack-counter mt-6 hidden text-[11px] font-black uppercase tracking-[0.22em] text-[#a9bec1] lg:block">
-              01 / 04
-            </p>
-          </div>
-          <div className="archive-stack relative mt-10 min-h-[620px] lg:absolute lg:inset-0 lg:mt-0">
-            {serviceItems.map((item, index) => (
-              <ArchiveCard item={item} index={index} key={item.title} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="about"
-        className="about-reveal clip-light relative overflow-hidden bg-[#f7f8f8] px-5 py-20 sm:px-8 lg:py-0"
-      >
-        <GridBackground />
-        <OutlineWord className="about-bg-word left-[-0.1em] top-[6%] opacity-80">
-          About
-        </OutlineWord>
-        <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-10 lg:min-h-[250vh] lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-16">
-          <aside className="hidden lg:sticky lg:top-[84px] lg:flex lg:h-[calc(100vh-84px)] lg:items-center">
-            <div className="w-full rounded-lg border border-[#e5e7eb] bg-white p-4 shadow-[0_18px_55px_rgba(17,24,39,0.08)]">
-              <div className="relative mb-5 aspect-[4/5] overflow-hidden rounded-lg bg-[#e5e7eb]">
-                <Image
-                  alt="Portrait of Jaskeerat Singh"
-                  className="object-cover"
-                  fill
-                  sizes="(max-width: 1024px) 90vw, 320px"
-                  src="/images/Jaskeerat.jpeg"
-                  style={{ objectPosition: "center top" }}
-                />
-              </div>
-              <h2 className="mb-1 text-2xl font-black tracking-tight text-[#111827]">
-                Jaskeerat Singh
-              </h2>
-              <p className="mb-5 text-sm font-bold text-[#3f6f74]">
-                AI Engineer / MCP &amp; Claude Integrations
-              </p>
-              <div className="grid gap-3 border-t border-[#e5e7eb] pt-5 text-sm text-[#4b5563]">
-                <p className="flex items-center gap-3">
-                  <BriefcaseBusiness size={16} className="text-[#3f6f74]" />
-                  AI Engineer at AskCruz
-                </p>
-                <p className="flex items-center gap-3">
-                  <GraduationCap size={16} className="text-[#3f6f74]" />
-                  {aboutContent.education.degree}
-                </p>
-                <p className="flex items-center gap-3">
-                  <MapPin size={16} className="text-[#3f6f74]" />
-                  {personalInfo.location}
-                </p>
-              </div>
-            </div>
-          </aside>
-
-          <div className="story-stack grid gap-6 lg:py-[24vh]">
-            <div className="mobile-reveal mb-2 max-w-2xl">
-              <p className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#3f6f74]">
-                About
-              </p>
-              <h2 className="text-[clamp(2.3rem,5vw,4.5rem)] font-black leading-none tracking-tight text-[#111827]">
-                Practical AI, built for real work.
-              </h2>
-            </div>
-            {storyCards.map((card) => (
-              <StoryCard card={card} key={card.title} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section
         id="experience"
         className="experience-skills relative overflow-hidden bg-white px-5 py-20 sm:px-8 sm:py-28"
       >
@@ -1420,6 +1358,112 @@ export default function ScrollExperience() {
                 </motion.article>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="about"
+        className="about-reveal relative overflow-hidden bg-[#f7f8f8] px-5 py-20 sm:px-8 sm:py-28"
+      >
+        <GridBackground />
+        <OutlineWord className="about-bg-word left-[-0.1em] top-[6%] opacity-80">
+          About
+        </OutlineWord>
+        <div className="relative z-10 mx-auto w-full max-w-6xl">
+          <div className="mobile-reveal mb-12 max-w-2xl">
+            <p className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#3f6f74]">
+              About
+            </p>
+            <h2 className="mb-5 text-[clamp(2.3rem,5vw,4.5rem)] font-black leading-none tracking-tight text-[#111827]">
+              Beyond the work.
+            </h2>
+            <p className="max-w-xl text-base leading-8 text-[#4b5563]">
+              {aboutContent.paragraphs[2]}
+            </p>
+          </div>
+
+          <div className="about-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)]">
+            <PhotoCarousel />
+
+            <AboutCard
+              icon={<BrainCircuit size={18} />}
+              label={aboutCards.ai.label}
+              title={aboutCards.ai.title}
+            >
+              <p className="text-sm leading-7 text-[#4b5563]">
+                {aboutCards.ai.body}
+              </p>
+            </AboutCard>
+
+            <AboutCard
+              icon={<Clapperboard size={18} />}
+              label={aboutCards.content.label}
+              title={aboutCards.content.title}
+            >
+              <p className="text-sm leading-7 text-[#4b5563]">
+                {aboutCards.content.body}
+              </p>
+            </AboutCard>
+
+            <AboutCard
+              icon={<Crown size={18} />}
+              label={aboutCards.hobbies.label}
+              title={aboutCards.hobbies.title}
+            >
+              <div className="mt-2">
+                <TagList tags={aboutCards.hobbies.items} />
+              </div>
+            </AboutCard>
+
+            <AboutCard
+              icon={<MapPin size={18} />}
+              label={aboutCards.location.label}
+              title={aboutCards.location.title}
+            >
+              <p className="text-sm leading-7 text-[#4b5563]">
+                {aboutCards.location.body}
+              </p>
+              <p className="mt-auto flex items-center gap-2 border-t border-[#e5e7eb] pt-4 text-xs font-semibold text-[#4b5563]">
+                <GraduationCap size={14} className="shrink-0 text-[#3f6f74]" />
+                {aboutCards.location.footnote}
+              </p>
+            </AboutCard>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="services"
+        className="dark-archive clip-dark relative min-h-screen overflow-hidden bg-[#090d10] px-5 py-20 text-white sm:px-8 lg:h-screen lg:py-0"
+      >
+        <GridBackground dark />
+        <OutlineWord
+          className="archive-bg-word right-[-0.16em] top-[10%] opacity-90"
+          dark
+        >
+          Services
+        </OutlineWord>
+        <div className="stack-inner relative z-10 mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center lg:h-screen">
+          <div className="mobile-reveal max-w-xl">
+            <p className="mb-3 text-[11px] font-black uppercase tracking-[0.22em] text-[#a9bec1]">
+              Work With Me
+            </p>
+            <h2 className="text-[clamp(2.4rem,6vw,5.1rem)] font-black leading-none tracking-tight text-white">
+              Freelance Services
+            </h2>
+            <p className="mt-5 max-w-lg text-base leading-8 text-white/62">
+              Based in India, working with US and Canadian teams. Each of
+              these is built on systems I&apos;ve already shipped to production.
+            </p>
+            <p className="archive-counter stack-counter mt-6 hidden text-[11px] font-black uppercase tracking-[0.22em] text-[#a9bec1] lg:block">
+              01 / 04
+            </p>
+          </div>
+          <div className="archive-stack relative mt-10 min-h-[620px] lg:absolute lg:inset-0 lg:mt-0">
+            {serviceItems.map((item, index) => (
+              <ArchiveCard item={item} index={index} key={item.title} />
+            ))}
           </div>
         </div>
       </section>

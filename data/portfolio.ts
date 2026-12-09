@@ -18,12 +18,51 @@ export const heroContent = {
     "Based in Chandigarh, India, working remotely with US teams. Open to AI Engineer roles and freelance projects.",
 } as const;
 
+export const heroProof = {
+  label: "In production at",
+  companies: ["EOXS", "3GM Steel", "Sabre Alloys"],
+  region: "US & Canada",
+} as const;
+
 export const navLinks = [
   { label: "Work", href: "#projects" },
-  { label: "Services", href: "#services" },
-  { label: "About", href: "#about" },
   { label: "Experience", href: "#experience" },
+  { label: "About", href: "#about" },
+  { label: "Services", href: "#services" },
 ] as const;
+
+// About section photo carousel. Entries with src: null render as a
+// placeholder slide until real photos are added to public/images/.
+export const aboutPhotos = [
+  { src: "/images/about-portrait.jpg", alt: "Jaskeerat Singh by the sea at dusk", position: "center 35%" },
+  { src: "/images/about-sunset.jpg", alt: "Jaskeerat watching the sunset on a beach", position: "70% center" },
+  { src: "/images/about-coast.jpg", alt: "Jaskeerat standing on rocks by the sea", position: "center 55%" },
+  { src: "/images/about-night.jpg", alt: "Jaskeerat on a hilltop at night", position: "center 40%" },
+] as const;
+
+export const aboutCards = {
+  ai: {
+    label: "AI Interest",
+    title: "AI Agents",
+    body: "Especially agents that can act safely on real company data: connected through MCP, limited by what each user is allowed to see, and confirming before they change anything.",
+  },
+  content: {
+    label: "Content",
+    title: "Off the Clock",
+    body: "I make short Instagram videos: music, comedy and cinematic clips.",
+  },
+  hobbies: {
+    label: "Outside Work",
+    title: "What I Enjoy",
+    items: ["Chess", "Music", "Travelling"],
+  },
+  location: {
+    label: "Location & Availability",
+    title: "Chandigarh, India",
+    body: "Working remotely with US and Canadian teams. Open to AI Engineer roles and freelance projects.",
+    footnote: "B.Tech in Computer Science · Graduated 2026",
+  },
+} as const;
 
 export const credibilityItems = [
   "MCP & Claude",
