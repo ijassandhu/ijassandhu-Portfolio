@@ -652,12 +652,14 @@ export default function ScrollExperience() {
 
           const selectedCards =
             gsap.utils.toArray<HTMLElement>(".selected-card");
+          // Card 1 starts in its front position so the section never opens
+          // empty; cards 2 and 3 peek from below and rise as you scroll.
           gsap.set(selectedCards, {
-            xPercent: (index) => [-8, 20, 48][index] ?? 20,
-            yPercent: (index) => [54, 112, 168][index] ?? 112,
-            rotate: (index) => [-5, 2, 6][index] ?? 0,
-            scale: 0.86,
-            autoAlpha: 0.96,
+            xPercent: (index) => [-12, 22, 50][index] ?? 22,
+            yPercent: (index) => [-46, 62, 118][index] ?? 62,
+            rotate: (index) => [-7, 3, 6][index] ?? 0,
+            scale: (index) => [1.02, 0.9, 0.86][index] ?? 0.9,
+            autoAlpha: (index) => (index === 0 ? 1 : 0.96),
             zIndex: (index) => [3, 2, 1][index] ?? 1,
           });
 

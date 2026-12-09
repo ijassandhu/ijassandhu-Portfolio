@@ -3,9 +3,9 @@ export const personalInfo = {
   location: "Chandigarh, India",
   email: "ijassandhu.dev@gmail.com",
   github: "https://github.com/ijassandhu",
-  linkedin: "https://www.linkedin.com/in/jaskeerat-singh-77b3b3260/",
+  linkedin: "https://www.linkedin.com/in/ijassandhu/",
   resume:
-    "https://drive.google.com/file/d/1duJKH-nCWsQop9CJTUpe8dp_22dS9EnQ/view?usp=drive_link",
+    "https://drive.google.com/file/d/18XPU4D74J7lR20I2T7-4IQF__MlvljSv/view?usp=drive_link",
 } as const;
 
 export const heroContent = {
@@ -34,7 +34,7 @@ export const navLinks = [
 // About section photo carousel. Entries with src: null render as a
 // placeholder slide until real photos are added to public/images/.
 export const aboutPhotos = [
-  { src: "/images/about-portrait.jpg", alt: "Jaskeerat Singh by the sea at dusk", position: "center 35%" },
+  { src: "/images/about-rooftop.jpg", alt: "Jaskeerat Singh on a rooftop at night", position: "center 62%" },
   { src: "/images/about-sunset.jpg", alt: "Jaskeerat watching the sunset on a beach", position: "70% center" },
   { src: "/images/about-coast.jpg", alt: "Jaskeerat standing on rocks by the sea", position: "center 55%" },
   { src: "/images/about-night.jpg", alt: "Jaskeerat on a hilltop at night", position: "center 40%" },
@@ -110,10 +110,11 @@ export const experiences = [
     period: "Sep 2026 - Present",
     current: true,
     bullets: [
-      "One of three engineers building AskCruz, an AI company-knowledge layer that runs inside Claude. It's live at EOXS, 3GM Steel and Sabre Alloys.",
+      "One of three engineers building AskCruz, an AI company-knowledge layer that runs inside Claude. It's live at EOXS, 3GM Steel and Sabre Alloys, used by 41 people.",
+      "At one distribution client, leadership uses it daily for meeting prep, morning briefs and sales reports.",
       "Built and owned the MCP connectors and the OAuth sign-in layer (Dynamic Client Registration, token-based access tiers, audited write access).",
       "Delivered the technical rollout for Sabre Alloys on DigitalOcean: 16 mailboxes ingested, and role-based access for 19 users limited by ERP menu.",
-      "Built the ingestion pipelines that turn email, call and team-conversation data into a knowledge wiki stored in Postgres.",
+      "Built the ingestion pipelines that turned 44,000+ email threads and 2,700 call transcripts into a 3,300-page knowledge wiki in Postgres.",
     ],
   },
   {
@@ -124,7 +125,7 @@ export const experiences = [
     current: false,
     bullets: [
       "Built an LLM extraction pipeline for steel mill test reports (MTRs) for Brannon Steel, with layout-specific prompts, validation and retry logic.",
-      "Replaced manual data entry with structured JSON output for downstream business workflows.",
+      "Cut a spec-matching query from 511s to 16s in testing, and added prompt caching for an estimated 40-45% lower chatbot cost.",
       "Worked on the early AskCruz pilot inside EOXS: MCP connectors, OAuth setup and data ingestion.",
     ],
   },
@@ -162,12 +163,11 @@ export const projects = [
     title: "AskCruz: Claude ↔ Company Systems over MCP",
     type: "Enterprise AI / MCP Integration",
     description:
-      "AskCruz connects Claude to a company's email, calls and ERP through MCP, so each employee sees only what their role allows. Live at EOXS, 3GM Steel and Sabre Alloys.",
+      "AskCruz connects Claude to a company's email, calls and ERP through MCP, so each employee sees only what their role allows. Live at EOXS, 3GM Steel and Sabre Alloys, used by 41 people.",
     stack: ["MCP", "OAuth 2.0", "Python", "PostgreSQL", "Starlette", "Claude"],
     bullets: [
       "Built MCP servers and a unified OAuth sign-in connector, where each user's token sets their access tier.",
       "Gave Claude write access to the team's Odoo workspace, with two-step confirmation and every change recorded under the user who made it.",
-      "In production at EOXS, 3GM Steel and Sabre Alloys.",
     ],
     link: "",
     linkLabel: "",
@@ -195,7 +195,7 @@ export const projects = [
       "Built extraction with layout-specific prompts for each manufacturer's MTR format.",
       "Added validation and retry logic to produce reliable, structured JSON for downstream workflows.",
     ],
-    link: "https://github.com/ijassandhu/Brannon-Steel",
-    linkLabel: "Code",
+    link: "",
+    linkLabel: "",
   },
 ] as const;
