@@ -74,6 +74,8 @@ export const credibilityItems = [
 export const profileSkillTags = ["MCP", "Claude", "OAuth", "Document AI"] as const;
 
 export const aboutContent = {
+  personalLine:
+    "Outside of shipping AI, I travel, play chess and make short videos.",
   paragraphs: [
     "My work connects AI to the systems a company already runs on: MCP servers, OAuth sign-in, role-based access, and ingestion pipelines that turn mailboxes, calls and ERP data into a knowledge base people can query.",
     "AI that's reliable on messy real-world data, respects who's allowed to see what, and that people use every day, not just in a demo.",

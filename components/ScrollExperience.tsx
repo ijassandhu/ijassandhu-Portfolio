@@ -106,7 +106,7 @@ const contactCards = [
   {
     icon: <MapPin size={16} />,
     label: "Location",
-    value: `${personalInfo.location} · Remote with US teams`,
+    value: `${personalInfo.location} · Remote with US & Canadian teams`,
     href: undefined,
   },
 ] as const;
@@ -308,25 +308,19 @@ function PhotoCarousel() {
           />
         </div>
       ))}
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-black/60 to-transparent p-5 pt-20">
-        <div>
-          <p className="text-lg font-black text-white">{personalInfo.name}</p>
-          <p className="text-xs font-bold text-white/80">AI Engineer at AskCruz</p>
-        </div>
-        <div className="flex gap-1.5 pb-1">
-          {aboutPhotos.map((_, index) => (
-            <button
-              aria-label={`Show photo ${index + 1}`}
-              aria-pressed={index === active}
-              className={`h-2 rounded-full transition-all ${
-                index === active ? "w-5 bg-white" : "w-2 bg-white/50"
-              }`}
-              key={index}
-              onClick={() => setActive(index)}
-              type="button"
-            />
-          ))}
-        </div>
+      <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/30 px-2.5 py-2 backdrop-blur-sm">
+        {aboutPhotos.map((_, index) => (
+          <button
+            aria-label={`Show photo ${index + 1}`}
+            aria-pressed={index === active}
+            className={`h-2 rounded-full transition-all ${
+              index === active ? "w-5 bg-white" : "w-2 bg-white/60"
+            }`}
+            key={index}
+            onClick={() => setActive(index)}
+            type="button"
+          />
+        ))}
       </div>
     </article>
   );
@@ -1309,6 +1303,9 @@ export default function ScrollExperience() {
             <h2 className="text-[clamp(2.2rem,5vw,4.2rem)] font-black leading-none tracking-tight text-[#111827]">
               Timeline and Stack
             </h2>
+            <p className="mt-5 max-w-xl text-base leading-8 text-[#4b5563]">
+              {aboutContent.paragraphs[2]}
+            </p>
           </div>
 
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
@@ -1379,7 +1376,7 @@ export default function ScrollExperience() {
               Beyond the work.
             </h2>
             <p className="max-w-xl text-base leading-8 text-[#4b5563]">
-              {aboutContent.paragraphs[2]}
+              {aboutContent.personalLine}
             </p>
           </div>
 
